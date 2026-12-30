@@ -41,8 +41,8 @@ $ListVersionsExitCode = $LASTEXITCODE
 $PSNativeCommandUseErrorActionPreference = $true
 
 if ($ListVersionsExitCode -ne 0) {
-    # Workflow annotations are single-line, so collapse komac's multi-line error report
-    $KomacError = ($ListVersionsOutput | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) -join ' '
+    # Workflow annotations are single-line, so strip any ANSI colors and collapse komac's multi-line error report
+    $KomacError = ($ListVersionsOutput | ForEach-Object { ("$_" -replace '\x1b\[[0-9;]*m', '').Trim() } | Where-Object { $_ }) -join ' '
     Write-Output "::error::Failed to list the versions of package '$PackageIdentifier' in the winget-pkgs repository. Make sure the token is valid and that at least one version of the package has been added to winget-pkgs before using this action. komac output: $KomacError"
     exit 1
 }
